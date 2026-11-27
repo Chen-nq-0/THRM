@@ -202,8 +202,10 @@ cd /path/to/THRM
 工作流提交时带有 `[skip ci]`，避免触发上游的 `build-and-release` 构建；发布 tag 使用 `nix-v${version}`（如 `nix-v3.9.0`），与上游 `v${version}` 区分，可直接安装：
 
 ```bash
-nix run github:Chen-nq-0/THRM?ref=nix-v3.9.0
+nix run github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2
 ```
+
+> 当前 NVIDIA 温度修复后的可复现 tag 是 `nix-v3.9.0-r2`；旧的 `nix-v3.9.0` 指向修复前的首次打包提交。后续上游版本仍按 `nix-v${version}` 发布，不额外加 `-rN` 后缀。
 
 注意事项：
 
