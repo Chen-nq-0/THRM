@@ -219,6 +219,40 @@ thrm
 
 系统需要 GTK 3、WebKit2GTK 4.1、hidapi 和 udev。使用 BS1 时还需要正常运行的 BlueZ 蓝牙服务。
 
+#### Nix / NixOS
+
+本仓库是上游仓库的 fork，额外附带 Nix Flake 打包：固定构建上游 v3.9.0 源码，使用 GTK 4 + WebKitGTK 6.0，不需要手动安装 Go、Bun、Node.js 或 Wails。
+
+```bash
+nix run github:Chen-nq-0/THRM      # 直接启动 GUI
+nix build github:Chen-nq-0/THRM    # 构建，产物在 ./result
+```
+
+NixOS 声明式安装（flake）：
+
+```nix
+{
+  inputs.thrm.url = "github:Chen-nq-0/THRM";
+  # ...
+}
+```
+
+在系统配置模块中（用户名换成你自己的）：
+
+```nix
+{ pkgs, thrm, ... }:
+let
+  thrmPkg = thrm.packages.${pkgs.stdenv.hostPlatform.system}.default;
+in
+{
+  environment.systemPackages = [ thrmPkg ];
+  services.udev.packages = [ thrmPkg ];
+  users.users.<用户名>.extraGroups = [ "input" "bluetooth" ];
+}
+```
+
+完整说明（构建原理、RAPL capability、自动跟进上游版本、已知限制）见 [NIX.md](NIX.md)。
+
 > [!NOTE]
 > Linux 支持仍在持续完善。Windows 专属的 PawnIO、云母窗口材质、静默更新以及部分厂商硬件联动在 Linux 上不可用。
 
