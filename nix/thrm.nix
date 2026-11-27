@@ -4,6 +4,7 @@
   buildGoModule,
   fetchFromGitHub,
   pkg-config,
+  makeWrapper,
   bun,
   nodejs,
   gtk4,
@@ -118,7 +119,10 @@ buildGoModule {
   # The Wails v3 Linux backend links GTK 4 + WebKitGTK 6.0 (the upstream
   # Taskfile's default `production` configuration); go-hid needs hidapi and
   # libudev, and global shortcuts need X11.
-  nativeBuildInputs = [ pkg-config ];
+  nativeBuildInputs = [
+    pkg-config
+    makeWrapper
+  ];
   buildInputs = [
     gtk4
     webkitgtk_6_0
@@ -162,6 +166,16 @@ buildGoModule {
     mv $out/bin/THRM $out/bin/thrm
     mv $out/bin/core $out/bin/thrm-core
     mv $out/bin/rapl-helper $out/bin/thrm-rapl-helper
+
+    # The NVML provider dlopen()s libnvidia-ml.so.1.  On NixOS the NVIDIA
+    # userspace libraries live in /run/opengl-driver/lib and are not part of
+    # the default loader search path, so the core service must be given that
+    # directory explicitly.  Wrapping both entry points also covers the case
+    # where thrm-core is started directly by a user service/autostart entry.
+    wrapProgram $out/bin/thrm \
+      --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib
+    wrapProgram $out/bin/thrm-core \
+      --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib
 
     install -Dm644 ${src}/scripts/99-flydigi-fan.rules \
       $out/lib/udev/rules.d/99-flydigi-fan.rules

@@ -47,6 +47,11 @@ $out/share/icons/hicolor/1024x1024/apps/thrm.png
 三个二进制放在同一目录是有意为之：`thrm` 以自身位置定位 `thrm-core`，
 `thrm-core` 也按自身位置（或 `THRM_RAPL_HELPER` 环境变量）定位 RAPL helper。
 
+两个入口都通过 `wrapProgram` 追加 `LD_LIBRARY_PATH=/run/opengl-driver/lib`。
+NixOS 的 NVIDIA 用户态库（包括 NVML 的 `libnvidia-ml.so.1`）不在默认 loader
+搜索路径中；没有这一步，`thrm-core` 无法 `dlopen` NVML，界面上的独立显卡温度
+和功耗会显示为 0。
+
 运行时闭包约 1.2 GiB（主要来自 GTK 4 与 WebKitGTK 6.0）。
 
 ## 构建原理
@@ -212,5 +217,10 @@ nix run github:Chen-nq-0/THRM?ref=nix-v3.9.0
 - 只支持 Linux；Wails v3 的 Linux 后端要求 GTK 4 + WebKitGTK 6.0（上游可选用 `EXTRA_TAGS=gtk3` 走 GTK3 栈，本包未采用）。
 - 上游单元测试需要真实桌面会话/设备树，打包时 `doCheck = false`。
 - GUI 需要图形会话（Wayland/X11）；无头环境只能验证二进制启动与依赖链接。
+- NVIDIA 温度/功耗通过 NVML 读取。NixOS 上 `libnvidia-ml.so.1` 位于
+  `/run/opengl-driver/lib`，包内已用 wrapper 为 `thrm` 和 `thrm-core` 追加该
+  路径；如果绕开包装脚本直接运行二进制，或把二进制复制到别处，需要自行设置
+  `LD_LIBRARY_PATH=/run/opengl-driver/lib`，否则独立显卡温度/功耗为 0。AMD/Intel
+  核显走 sysfs，不受此影响。
 - GUI 内嵌的 WebKitGTK 需要可用的非特权 user namespace 才能启动其进程沙箱（bubblewrap）。如果系统或容器禁用了 user namespace，程序会以 `bwrap: setting up uid map: Permission denied` 退出；此时可以设置 `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1` 仅禁用该沙箱（安全性由外层容器负责）。正常的 NixOS 桌面会话默认可用。
 - `aarch64-linux` 未在实机验证。

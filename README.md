@@ -251,6 +251,10 @@ in
 }
 ```
 
+> NVIDIA 温度/功耗由 NVML 读取。NixOS 的 `libnvidia-ml.so.1` 位于
+> `/run/opengl-driver/lib`，本包已通过 wrapper 为 `thrm` 和 `thrm-core` 追加该
+> 搜索路径，正常从包启动即可读到独立显卡温度；不要绕开 wrapper 直接运行裸二进制。
+
 完整说明（构建原理、RAPL capability、自动跟进上游版本、已知限制）见 [NIX.md](NIX.md)。
 
 > [!NOTE]
