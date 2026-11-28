@@ -12,17 +12,20 @@ flake 通过 `fetchFromGitHub` 固定构建上游 release tag，而不是直接�
 
 ```bash
 # 直接运行 GUI（需要图形会话）
-nix run github:Chen-nq-0/THRM
+nix run "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"
 
 # 构建，产物在 ./result
-nix build github:Chen-nq-0/THRM
+nix build "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"
 ./result/bin/thrm
 ```
+
+当前打包 tag 是 `nix-v3.9.0-r2`；想跟踪最新打包分支可把
+`?ref=nix-v3.9.0-r2` 换成 `?ref=feat/nix-flake`。省略 `?ref=` 时使用默认分支 `main`。
 
 也可以克隆后构建：
 
 ```bash
-git clone https://github.com/Chen-nq-0/THRM
+git clone -b feat/nix-flake https://github.com/Chen-nq-0/THRM
 cd THRM
 nix build .#thrm
 ```
@@ -30,7 +33,7 @@ nix build .#thrm
 NixOS 上临时体验（不写系统配置）：
 
 ```bash
-nix shell github:Chen-nq-0/THRM -c thrm
+nix shell "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2" -c thrm
 ```
 
 ## 打包产物
@@ -72,7 +75,7 @@ NixOS 的 NVIDIA 用户态库（包括 NVML 的 `libnvidia-ml.so.1`）不在默�
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    thrm.url = "github:Chen-nq-0/THRM";
+    thrm.url = "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2";
   };
 
   outputs = { nixpkgs, thrm, ... }: {
