@@ -1,6 +1,6 @@
 # THRM 的 Nix 打包
 
-本仓库是 [TIANLI0/THRM](https://github.com/TIANLI0/THRM) 的 fork，在保留上游源码的同时增加了 Nix Flake 打包。
+本仓库在保留上游源码的同时增加了 Nix Flake 打包。
 
 - 上游版本：**v3.9.0**（release tag）
 - 构建目标：`x86_64-linux`（`aarch64-linux` 已在 flake 中声明，但未实机验证）
@@ -12,20 +12,17 @@ flake 通过 `fetchFromGitHub` 固定构建上游 release tag，而不是直接�
 
 ```bash
 # 直接运行 GUI（需要图形会话）
-nix run "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"
+nix run "github:TIANLI0/THRM"
 
 # 构建，产物在 ./result
-nix build "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"
+nix build "github:TIANLI0/THRM"
 ./result/bin/thrm
 ```
-
-当前打包 tag 是 `nix-v3.9.0-r2`；想跟踪最新打包分支可把
-`?ref=nix-v3.9.0-r2` 换成 `?ref=feat/nix-flake`。省略 `?ref=` 时使用默认分支 `main`。
 
 也可以克隆后构建：
 
 ```bash
-git clone -b feat/nix-flake https://github.com/Chen-nq-0/THRM
+git clone https://github.com/TIANLI0/THRM
 cd THRM
 nix build .#thrm
 ```
@@ -33,7 +30,7 @@ nix build .#thrm
 NixOS 上临时体验（不写系统配置）：
 
 ```bash
-nix shell "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2" -c thrm
+nix shell "github:TIANLI0/THRM" -c thrm
 ```
 
 ## 打包产物
@@ -75,7 +72,7 @@ NixOS 的 NVIDIA 用户态库（包括 NVML 的 `libnvidia-ml.so.1`）不在默�
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    thrm.url = "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2";
+    thrm.url = "github:TIANLI0/THRM";
   };
 
   outputs = { nixpkgs, thrm, ... }: {
@@ -197,7 +194,7 @@ cd /path/to/THRM
 
 启用 CI 自动发布：
 
-1. Fork 默认不会运行 Actions。打开仓库的 **Actions** 页面，点击启用工作流。
+1. 首次启用时，打开仓库的 **Actions** 页面，点击启用工作流。
 2. 确认 **Settings → Actions → General → Workflow permissions** 允许 **Read and write permissions**（工作流需要 push 提交和创建 Release）。
 3. 在 Actions 页面手动运行一次 `Update THRM packaging`（`workflow_dispatch`），确认构建与发布链路正常；之后它会在每天 03:17 UTC 自动检查。
 4. 可选：配置 Cachix 缓存。在仓库 secrets 中添加 `CACHIX_CACHE`（缓存名）和 `CACHIX_AUTH_TOKEN`；配置后 CI 会把构建结果推送到缓存，用户可用 `cachix use <cache>` 直接拉取二进制。未配置时相关步骤自动跳过。
@@ -205,10 +202,10 @@ cd /path/to/THRM
 工作流提交时带有 `[skip ci]`，避免触发上游的 `build-and-release` 构建；发布 tag 使用 `nix-v${version}`（如 `nix-v3.9.0`），与上游 `v${version}` 区分，可直接安装：
 
 ```bash
-nix run github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2
+nix run github:TIANLI0/THRM?ref=nix-v3.9.0
 ```
 
-> 当前 NVIDIA 温度修复后的可复现 tag 是 `nix-v3.9.0-r2`；旧的 `nix-v3.9.0` 指向修复前的首次打包提交。后续上游版本仍按 `nix-v${version}` 发布，不额外加 `-rN` 后缀。
+> 发布 tag 使用 `nix-v${version}`，与上游 `v${version}` 区分。
 
 注意事项：
 

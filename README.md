@@ -221,21 +221,18 @@ thrm
 
 #### Nix / NixOS
 
-本仓库是上游仓库的 fork，额外附带 Nix Flake 打包：固定构建上游 v3.9.0 源码，使用 GTK 4 + WebKitGTK 6.0，不需要手动安装 Go、Bun、Node.js 或 Wails。
+本仓库附带 Nix Flake 打包：固定构建上游 v3.9.0 源码，使用 GTK 4 + WebKitGTK 6.0，不需要手动安装 Go、Bun、Node.js 或 Wails。
 
 ```bash
-nix run "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"      # 直接启动 GUI
-nix build "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2"    # 构建，产物在 ./result
+nix run "github:TIANLI0/THRM"      # 直接启动 GUI
+nix build "github:TIANLI0/THRM"    # 构建，产物在 ./result
 ```
-
-`?ref=nix-v3.9.0-r2` 是当前打包 tag；想跟踪最新打包分支可改用
-`?ref=feat/nix-flake`。省略 `?ref=` 时使用仓库默认分支 `main`。
 
 NixOS 声明式安装（flake）：
 
 ```nix
 {
-  inputs.thrm.url = "github:Chen-nq-0/THRM?ref=nix-v3.9.0-r2";
+  inputs.thrm.url = "github:TIANLI0/THRM";
   # ...
 }
 ```
